@@ -313,7 +313,7 @@ async function initProfile() {
     document.getElementById('cancelProfileEdit')
         .addEventListener('click', close);
 
-    // Save changes to Supabase
+    
     // Save changes to Supabase
 document.getElementById('profileForm')
     .addEventListener('submit', async event => {
@@ -334,29 +334,28 @@ document.getElementById('profileForm')
         console.log('Logged-in user ID:', user.id);
 
         const { data, error } = await supabaseClient
-            .from('profiles')
-            .update(updatedProfile)
-            .eq('id', user.id)
-            .select()
-            .single();
+    .from('profiles')
+    .update(updatedProfile)
+    .eq('id', user.id)
+    .select()
+    .single();
 
-        if (error) {
-            console.error('Profile update failed:', error);
-            alert('Could not save your profile: ' + error.message);
-            return;
-        }
+if (error) {
+    console.error('Profile update failed:', error);
+    alert('Database save failed: ' + error.message);
+    return;
+}
 
-        console.log('Supabase returned updated profile:', data);
+console.log('Successfully saved to Supabase:', data);
 
-        profile.name = data.display_name;
-        profile.location = data.location || '';
-        profile.bio = data.bio || '';
+profile.name = data.display_name;
+profile.location = data.location || '';
+profile.bio = data.bio || '';
 
-        show();
-        close();
+show();
+close();
 
-        alert('Your profile has been saved to Supabase!');
-    });
+alert('Your profile has been saved to Supabase!');
 
     // Profile tabs
     document.querySelectorAll('[data-tab]').forEach(button => {
