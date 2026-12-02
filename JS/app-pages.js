@@ -233,23 +233,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // PROFILE
 
-    async function initProfile() {
+    
+async function initProfile() {
+    // Check the logged-in user
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+        window.location.href = 'auth.html';
+        return;
+    }
 
     const defaults = {
         name: 'Your Name',
-        location: 'Add your location',
-        bio: 'Share a little about yourself and the photography you love.'
+        location: '',
+        bio: ''
     };
+
+    // Load the user's profile from Supabase
+    const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+    if (error) {
+        console.error('Could not load profile:', error);
+        alert('Could not load your profile.');
+        return;
+    }
 
     const profile = {
         ...defaults,
-        ...read('photographicallyProfile', {})
+        name: data.display_name || defaults.name,
+        location: data.location || '',
+        bio: data.bio || ''
     };
 
     const dialog = document.getElementById('profileDialog');
 
     function show() {
-
         document.getElementById('profileName').textContent =
             profile.name;
 
@@ -269,22 +292,18 @@ document.addEventListener('DOMContentLoaded', () => {
             profile.name;
 
         document.getElementById('editLocation').value =
-            profile.location === defaults.location ? '' : profile.location;
+            profile.location;
 
         document.getElementById('editBio').value =
-            profile.bio === defaults.bio ? '' : profile.bio;
-
+            profile.bio;
     }
 
-
-    document.getElementById('editProfileButton').addEventListener('click', () => {
-
-        show();
-
-        dialog.showModal();
-
-    });
-
+    // Open editor
+    document.getElementById('editProfileButton')
+        .addEventListener('click', () => {
+            show();
+            dialog.showModal();
+        });
 
     const close = () => dialog.close();
 
@@ -294,105 +313,92 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancelProfileEdit')
         .addEventListener('click', close);
 
+    // Save changes to Supabase
+    document.getElementById('profileForm')
+        .addEventListener('submit', async event => {
+            event.preventDefault();
 
-    document.getElementById('profileForm').addEventListener('submit', event => {
+            const updatedProfile = {
+                display_name: document.getElementById('editName').value.trim(),
+                location: document.getElementById('editLocation').value.trim(),
+                bio: document.getElementById('editBio').value.trim()
+            };
 
-        event.preventDefault();
+            if (!updatedProfile.display_name) {
+                alert('Please enter your name.');
+                return;
+            }
 
-        profile.name =
-            document.getElementById('editName').value.trim();
+            const { error } = await supabaseClient
+                .from('profiles')
+                .update(updatedProfile)
+                .eq('id', user.id);
 
-        profile.location =
-            document.getElementById('editLocation').value.trim();
+            if (error) {
+                console.error('Profile update failed:', error);
+                alert('Could not save your profile: ' + error.message);
+                return;
+            }
 
-        profile.bio =
-            document.getElementById('editBio').value.trim();
+            profile.name = updatedProfile.display_name;
+            profile.location = updatedProfile.location;
+            profile.bio = updatedProfile.bio;
 
-        write('photographicallyProfile', profile);
+            show();
+            close();
 
-        show();
+            alert('Your profile has been updated!');
+        });
 
-        close();
-
-    });
-
-
-    // PROFILE TABS
-
+    // Profile tabs
     document.querySelectorAll('[data-tab]').forEach(button => {
-
         button.addEventListener('click', () => {
-
             document.querySelectorAll('[data-tab]').forEach(item => {
                 item.classList.toggle('active', item === button);
             });
 
             ['posts', 'about', 'bookings'].forEach(tab => {
-
                 document.getElementById(
                     `profile${tab[0].toUpperCase() + tab.slice(1)}`
                 ).hidden = button.dataset.tab !== tab;
-
             });
-
         });
-
     });
 
-
-    // LOAD PHOTOGRAPHS FROM INDEXEDDB
-
-    const postGrid =
-        document.getElementById('profilePostGrid');
-
-    const emptyState =
-        document.getElementById('profileEmptyState');
+    // Load existing photographs
+    const postGrid = document.getElementById('profilePostGrid');
+    const emptyState = document.getElementById('profileEmptyState');
 
     try {
-
         const posts = await PhotoStore.getAll();
 
         document.getElementById('postCount').textContent =
             posts.length;
 
         if (posts.length > 0) {
-
             emptyState.hidden = true;
 
             posts.forEach(post => {
-
                 const card = document.createElement('article');
-
                 card.className = 'profile-post-card';
 
                 const image = document.createElement('img');
-
                 image.src = URL.createObjectURL(post.image);
-
-                image.alt = post.caption;
-
+                image.alt = post.caption || 'Photography post';
                 image.className = 'profile-gallery-image';
 
                 const caption = document.createElement('p');
-
-                caption.textContent = post.caption;
+                caption.textContent = post.caption || '';
 
                 card.append(image, caption);
-
                 postGrid.appendChild(card);
-
             });
-
         }
-
     } catch (error) {
-
-        console.error('Could not load profile photographs:', error);
-
+        console.error('Could not load photographs:', error);
     }
 
     show();
-
 }
 
     // BOOKINGS
