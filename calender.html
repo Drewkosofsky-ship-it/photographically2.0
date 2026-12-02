@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calendar | Photographically</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/calender.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo-container">
+            <img src="images/Transparent_logo.png"
+                 alt="Photographically"
+                 class="logo-image">
+            <span class="logo-text">Photographically</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="discover.html" class="nav-link">Discover</a>
+            <a href="calender.html" class="nav-link active">Calendar</a>
+            <a href="messages.html" class="nav-link">Messages</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+        </nav>
+
+        <button class="create-post" id="addEventSidebar">
+            + Add event
+        </button>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">PHOTOGRAPHICALLY</p>
+                <h1>Calendar</h1>
+            </div>
+
+            <button class="calendar-add-button" id="addEventTop">
+                + New event
+            </button>
+        </header>
+
+
+        <section class="calendar-page">
+
+            <div class="calendar-intro">
+                <div>
+                    <p class="calendar-kicker">PLAN YOUR NEXT CREATIVE MOMENT</p>
+
+                    <h2>Your photography schedule.</h2>
+
+                    <p>
+                        Keep track of photoshoots, creative meetups,
+                        and the moments worth capturing.
+                    </p>
+                </div>
+
+                <div class="calendar-summary">
+                    <span class="summary-dot"></span>
+
+                    <div>
+                        <strong id="monthEventCount">0</strong>
+                        <span>events this month</span>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="calendar-layout">
+
+                <section class="calendar-panel">
+
+                    <div class="month-toolbar">
+                        <div>
+                            <h3 id="monthTitle">Month Year</h3>
+                            <p>Select a day to see what's planned.</p>
+                        </div>
+
+                        <div class="month-controls">
+                            <button id="todayButton" class="today-button">
+                                Today
+                            </button>
+
+                            <button id="prevMonth" class="month-arrow">
+                                ‹
+                            </button>
+
+                            <button id="nextMonth" class="month-arrow">
+                                ›
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div class="calendar-grid" id="calendarGrid">
+
+                        <div class="weekday">SUN</div>
+                        <div class="weekday">MON</div>
+                        <div class="weekday">TUE</div>
+                        <div class="weekday">WED</div>
+                        <div class="weekday">THU</div>
+                        <div class="weekday">FRI</div>
+                        <div class="weekday">SAT</div>
+
+                    </div>
+
+
+                    <div class="calendar-legend">
+                        <span><i class="legend-dot shoot"></i> Photoshoot</span>
+                        <span><i class="legend-dot personal"></i> Personal</span>
+                        <span><i class="legend-dot meetup"></i> Meetup</span>
+                    </div>
+
+                </section>
+
+
+                <aside class="schedule-panel">
+
+                    <div class="schedule-heading">
+                        <div>
+                            <p class="calendar-kicker">YOUR SCHEDULE</p>
+                            <h3 id="selectedDateTitle">Upcoming events</h3>
+                        </div>
+
+                        <span class="schedule-count" id="selectedDayCount">0</span>
+                    </div>
+
+                    <div id="selectedDayEvents" class="event-list"></div>
+
+                    <div class="schedule-divider"></div>
+
+                    <div class="upcoming-heading">
+                        <h4>Coming up</h4>
+                        <span>Next 7 days</span>
+                    </div>
+
+                    <div id="upcomingEvents" class="upcoming-list"></div>
+
+                </aside>
+
+            </div>
+
+
+            <p class="calendar-footnote">
+                Your events are saved in this browser.
+                Online shared calendars will be added when we connect
+                the backend.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- CREATE EVENT POPUP -->
+
+    <dialog id="eventDialog" class="event-dialog">
+
+        <form id="eventForm">
+
+            <div class="dialog-heading">
+                <div>
+                    <p class="calendar-kicker">ADD TO YOUR CALENDAR</p>
+                    <h2>Create an event</h2>
+                </div>
+
+                <button type="button" id="closeDialog" class="dialog-close">
+                    ×
+                </button>
+            </div>
+
+
+            <label for="eventTitle">Event name</label>
+
+            <input
+                id="eventTitle"
+                type="text"
+                placeholder="e.g. Golden hour portraits"
+                required
+                maxlength="70"
+            >
+
+
+            <div class="form-two-columns">
+
+                <div>
+                    <label for="eventType">Event type</label>
+
+                    <select id="eventType" required>
+                        <option value="shoot">Photoshoot</option>
+                        <option value="personal">Personal</option>
+                        <option value="meetup">Photography meetup</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="eventDate">Date</label>
+
+                    <input id="eventDate" type="date" required>
+                </div>
+
+            </div>
+
+
+            <div class="form-two-columns">
+
+                <div>
+                    <label for="eventTime">Time</label>
+
+                    <input id="eventTime" type="time" required>
+                </div>
+
+                <div>
+                    <label for="eventLocation">Location</label>
+
+                    <input
+                        id="eventLocation"
+                        type="text"
+                        placeholder="Where are you meeting?"
+                    >
+                </div>
+
+            </div>
+
+
+            <label for="eventNotes">Notes (optional)</label>
+
+            <textarea
+                id="eventNotes"
+                rows="3"
+                placeholder="Add any details you want to remember..."
+            ></textarea>
+
+
+            <div class="dialog-actions">
+
+                <button type="button" id="cancelEvent" class="cancel-button">
+                    Cancel
+                </button>
+
+                <button type="submit" class="save-event-button">
+                    Save event
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <script src="JS/calender.js"></script>
+
+</body>
+</html>

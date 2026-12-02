@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings | Photographically</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app-pages.css">
+</head>
+
+<body data-page="bookings">
+
+    <aside class="sidebar">
+
+        <div class="logo-container">
+            <img src="images/Transparent_logo.png" alt="Photographically logo" class="logo-image">
+            <span class="logo-text">Photographically</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="discover.html" class="nav-link">Discover</a>
+            <a href="calender.html" class="nav-link">Calendar</a>
+            <a href="messages.html" class="nav-link">Messages</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+        </nav>
+
+        <a class="create-post button-link" href="discover.html">
+            Find a photographer
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">PLAN YOUR NEXT SESSION</p>
+                <h1>Bookings</h1>
+            </div>
+
+            <a class="small-action" href="discover.html">
+                Explore photographers
+            </a>
+        </header>
+
+        <section class="page-wrap">
+
+            <div class="page-intro">
+                <p class="eyebrow">YOUR SESSIONS</p>
+
+                <h2>Photography, planned.</h2>
+
+                <p>
+                    Review your requests and keep your upcoming shoots organized.
+                </p>
+            </div>
+
+            <div class="booking-filters">
+                <button class="filter-chip active" data-filter="all">All</button>
+                <button class="filter-chip" data-filter="Pending">Pending</button>
+                <button class="filter-chip" data-filter="Accepted">Accepted</button>
+                <button class="filter-chip" data-filter="Completed">Completed</button>
+            </div>
+
+            <div id="bookingList" class="booking-list"></div>
+
+        </section>
+
+    </main>
+
+    <script src="JS/app-pages.js"></script>
+
+</body>
+</html>

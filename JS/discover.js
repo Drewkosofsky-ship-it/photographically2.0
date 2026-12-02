@@ -1,24 +1,21 @@
-
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', function () {
 
     const categoryButtons =
-        document.querySelectorAll(".category");
+        document.querySelectorAll('.category');
 
     const searchInput =
-        document.getElementById("discoverSearch");
+        document.getElementById('discoverSearch');
 
     const searchButton =
-        document.getElementById("searchButton");
+        document.getElementById('searchButton');
 
     const cards =
-        document.querySelectorAll(".discover-card");
+        document.querySelectorAll('.discover-card');
 
     const noResults =
-        document.getElementById("noResults");
+        document.getElementById('noResults');
 
-
-    let selectedCategory = "all";
-
+    let selectedCategory = 'all';
 
     function filterCards() {
 
@@ -26,7 +23,6 @@ document.addEventListener("DOMContentLoaded", function () {
             searchInput.value.toLowerCase().trim();
 
         let visibleCards = 0;
-
 
         cards.forEach(function (card) {
 
@@ -37,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 card.textContent.toLowerCase();
 
             const matchesCategory =
-                selectedCategory === "all" ||
+                selectedCategory === 'all' ||
                 category === selectedCategory;
 
             const matchesSearch =
@@ -45,17 +41,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (matchesCategory && matchesSearch) {
 
-                card.style.display = "block";
+                card.style.display = 'block';
+
                 visibleCards++;
 
             } else {
 
-                card.style.display = "none";
+                card.style.display = 'none';
 
             }
 
         });
-
 
         noResults.hidden = visibleCards !== 0;
 
@@ -66,13 +62,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     categoryButtons.forEach(function (button) {
 
-        button.addEventListener("click", function () {
+        button.addEventListener('click', function () {
 
             categoryButtons.forEach(function (item) {
-                item.classList.remove("active");
+                item.classList.remove('active');
             });
 
-            this.classList.add("active");
+            this.classList.add('active');
 
             selectedCategory =
                 this.dataset.category;
@@ -86,12 +82,46 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // SEARCH BUTTON
 
-    searchButton.addEventListener("click", filterCards);
+    searchButton.addEventListener('click', filterCards);
 
 
     // SEARCH WHILE TYPING
 
-    searchInput.addEventListener("input", filterCards);
+    searchInput.addEventListener('input', filterCards);
 
+
+    // OPEN PHOTOGRAPHER PROFILES
+
+    cards.forEach(function (card, index) {
+
+        card.addEventListener('click', function () {
+
+            const names = [
+                'Alex Morgan',
+                'Jordan Lee',
+                'Taylor Reed'
+            ];
+
+            const photographer = names[index % names.length];
+
+            window.location.href =
+                'photogrpaher.html?name=' + encodeURIComponent(photographer);
+
+        });
+
+    });
+
+
+    // CREATE POST BUTTON
+
+    document.querySelectorAll('.create-post').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            window.location.href = 'index.html';
+
+        });
+
+    });
 
 });

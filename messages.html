@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | Photographically</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app-pages.css">
+</head>
+
+<body data-page="messages">
+
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="images/Transparent_logo.png" alt="Photographically logo" class="logo-image">
+            <span class="logo-text">Photographically</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="discover.html" class="nav-link">Discover</a>
+            <a href="calender.html" class="nav-link">Calendar</a>
+            <a href="messages.html" class="nav-link active">Messages</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+        </nav>
+
+        <a class="create-post button-link" href="discover.html">Find photographers</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">STAY CONNECTED</p>
+                <h1>Messages</h1>
+            </div>
+
+            <a class="small-action" href="discover.html">New conversation</a>
+        </header>
+
+        <section class="page-wrap messages-layout">
+
+            <aside class="conversation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">YOUR INBOX</p>
+                        <h2>Conversations</h2>
+                    </div>
+
+                    <span class="count-pill" id="conversationCount">3</span>
+                </div>
+
+                <label class="field-label" for="conversationSearch">
+                    Search messages
+                </label>
+
+                <input
+                    id="conversationSearch"
+                    class="text-field"
+                    type="search"
+                    placeholder="Search people..."
+                >
+
+                <div id="conversationList" class="conversation-list"></div>
+            </aside>
+
+            <section class="chat-panel">
+
+                <div class="chat-header">
+                    <div class="avatar avatar-a">AM</div>
+
+                    <div>
+                        <h2 id="chatName">Alex Morgan</h2>
+                        <p id="chatStatus">Photographer · Usually replies quickly</p>
+                    </div>
+
+                    <a class="text-link"
+                       href="photogrpaher.html?name=Alex%20Morgan">
+                        View profile
+                    </a>
+                </div>
+
+                <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+                <form class="message-composer" id="messageForm">
+                    <textarea
+                        id="messageInput"
+                        rows="1"
+                        placeholder="Write a message..."
+                        required
+                    ></textarea>
+
+                    <button class="primary-button" type="submit">Send</button>
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <script src="JS/app-pages.js"></script>
+
+</body>
+</html>

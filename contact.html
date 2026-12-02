@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Photographically</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app-pages.css">
+</head>
+
+<body data-page="contact">
+
+    <aside class="sidebar">
+
+        <div class="logo-container">
+            <img src="images/Transparent_logo.png" alt="Photographically logo" class="logo-image">
+            <span class="logo-text">Photographically</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="discover.html" class="nav-link">Discover</a>
+            <a href="calender.html" class="nav-link">Calendar</a>
+            <a href="messages.html" class="nav-link">Messages</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+        </nav>
+
+        <a class="create-post button-link" href="discover.html">Explore</a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WE'D LOVE TO HEAR FROM YOU</p>
+                <h1>Contact</h1>
+            </div>
+        </header>
+
+        <section class="page-wrap contact-layout">
+
+            <div class="page-intro">
+                <p class="eyebrow">GET IN TOUCH</p>
+
+                <h2>Let's talk photography.</h2>
+
+                <p>
+                    Questions, feedback, or ideas for the community?
+                    Send a note using the form.
+                </p>
+
+                <div class="contact-note">
+                    <strong>Photographically</strong>
+
+                    <p>
+                        A community for sharing creative work and connecting
+                        photographers with people looking for a session.
+                    </p>
+                </div>
+            </div>
+
+            <form id="contactForm" class="content-card contact-form">
+
+                <label class="field-label" for="contactName">Your name</label>
+                <input class="text-field" id="contactName" required maxlength="70">
+
+                <label class="field-label" for="contactEmail">Email address</label>
+                <input class="text-field" id="contactEmail" type="email" required>
+
+                <label class="field-label" for="contactSubject">Subject</label>
+                <input class="text-field" id="contactSubject" required maxlength="100">
+
+                <label class="field-label" for="contactMessage">Message</label>
+                <textarea
+                    class="text-field"
+                    id="contactMessage"
+                    rows="5"
+                    required
+                    maxlength="1000"
+                ></textarea>
+
+                <button class="primary-button full-button" type="submit">
+                    Send message
+                </button>
+
+                <p class="form-feedback" id="contactFeedback" role="status"></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script src="JS/app-pages.js"></script>
+
+</body>
+</html>

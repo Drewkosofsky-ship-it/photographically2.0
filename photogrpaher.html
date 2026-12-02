@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photographer | Photographically</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/app-pages.css">
+</head>
+
+<body data-page="photographer">
+
+    <aside class="sidebar">
+
+        <div class="logo-container">
+            <img src="images/Transparent_logo.png" alt="Photographically logo" class="logo-image">
+            <span class="logo-text">Photographically</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="discover.html" class="nav-link active">Discover</a>
+            <a href="calender.html" class="nav-link">Calendar</a>
+            <a href="messages.html" class="nav-link">Messages</a>
+            <a href="profile.html" class="nav-link">Profile</a>
+        </nav>
+
+        <a class="create-post button-link" href="bookings.html">My bookings</a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">MEET THE CREATOR</p>
+                <h1>Photographer profile</h1>
+            </div>
+
+            <a class="small-action" href="discover.html">Back to discover</a>
+        </header>
+
+        <section class="page-wrap">
+
+            <div class="creator-hero">
+
+                <div class="creator-avatar" id="creatorInitials">AM</div>
+
+                <div class="creator-info">
+                    <p class="eyebrow">PHOTOGRAPHER</p>
+
+                    <h2 id="creatorName">Alex Morgan</h2>
+
+                    <p id="creatorMeta">Portrait & editorial · New York</p>
+
+                    <p id="creatorBio">
+                        Creating thoughtful portraits and editorial images with natural light and a focus on genuine moments.
+                    </p>
+
+                    <div class="creator-actions">
+                        <a class="primary-button button-link" href="#bookingForm">
+                            Request a booking
+                        </a>
+
+                        <a class="outline-button" id="messagePhotographer" href="messages.html">
+                            Message
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="creator-columns">
+
+                <section>
+                    <div class="section-title">
+                        <h2>Portfolio</h2>
+                        <span class="muted-text">Selected work</span>
+                    </div>
+
+                    <div class="portfolio-grid">
+                        <div class="portfolio-tile portfolio-one"></div>
+                        <div class="portfolio-tile portfolio-two"></div>
+                        <div class="portfolio-tile portfolio-three"></div>
+                    </div>
+                </section>
+
+                <section class="booking-card" id="bookingForm">
+
+                    <p class="eyebrow">LET'S MAKE SOMETHING</p>
+
+                    <h2>Request a session</h2>
+
+                    <p class="muted-text">
+                        Send a request. The photographer can follow up to confirm the details.
+                    </p>
+
+                    <form id="bookingRequestForm">
+
+                        <label class="field-label" for="shootType">Session type</label>
+
+                        <select class="text-field" id="shootType" required>
+                            <option value="">Choose a session</option>
+                            <option>Portrait</option>
+                            <option>Landscape</option>
+                            <option>Event</option>
+                            <option>Product</option>
+                            <option>Family</option>
+                            <option>Other</option>
+                        </select>
+
+                        <label class="field-label" for="shootDate">Preferred date</label>
+
+                        <input class="text-field" type="date" id="shootDate" required>
+
+                        <label class="field-label" for="shootLocation">Location</label>
+
+                        <input
+                            class="text-field"
+                            id="shootLocation"
+                            placeholder="Where would you like to shoot?"
+                            required
+                        >
+
+                        <label class="field-label" for="shootNotes">Additional details</label>
+
+                        <textarea
+                            class="text-field"
+                            id="shootNotes"
+                            rows="3"
+                            placeholder="Tell them what you have in mind..."
+                        ></textarea>
+
+                        <button class="primary-button full-button" type="submit">
+                            Send booking request
+                        </button>
+
+                        <p class="form-feedback" id="bookingFeedback" role="status"></p>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="JS/app-pages.js"></script>
+
+</body>
+</html>

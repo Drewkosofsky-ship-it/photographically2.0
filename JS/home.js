@@ -1,100 +1,150 @@
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', () => {
 
-    const createPostBtn = document.getElementById("createPostBtn");
-    const createPostDialog = document.getElementById("createPostDialog");
+    const createButton = document.getElementById('createPostBtn');
 
-    const cancelPostBtn = document.getElementById("cancelPostBtn");
-    const publishPostBtn = document.getElementById("publishPostBtn");
+    const dialog = document.getElementById('createPostDialog');
 
-    const captionInput = document.getElementById("caption");
+    const cancel = document.getElementById('cancelPostBtn');
 
+    const form = dialog?.querySelector('form');
 
-    // Open the Create Post dialog
+    const captionInput = document.getElementById('caption');
 
-    createPostBtn.addEventListener("click", function () {
-        createPostDialog.showModal();
-    });
+    const feed = document.querySelector('.feed');
 
+    const readPosts = () => {
 
-    // Close the dialog
-
-    cancelPostBtn.addEventListener("click", function () {
-        createPostDialog.close();
-    });
-
-
-    // Publish the post
-
-    publishPostBtn.addEventListener("click", function (event) {
-
-        const caption = captionInput.value.trim();
-
-        if (!caption) {
-            event.preventDefault();
-            captionInput.focus();
-            return;
+        try {
+            return JSON.parse(localStorage.getItem('photographicallyPosts')) || [];
+        } catch {
+            return [];
         }
 
-        const feed = document.querySelector(".feed");
+    };
 
-        const newPost = document.createElement("article");
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[c]));
 
-        newPost.classList.add("post-card");
+    function createPostElement(post) {
 
-        newPost.innerHTML = `
+        const article = document.createElement('article');
+
+        article.className = 'post-card';
+
+        article.innerHTML = `
             <div class="post-header">
 
                 <div class="avatar"></div>
 
                 <div class="post-user">
-                    <h3>Your Profile</h3>
-                    <p>Your location</p>
+                    <h3>${escapeHTML(post.author || 'Your Profile')}</h3>
+                    <p>${escapeHTML(post.location || 'Your location')}</p>
                 </div>
+
+                <button class="more-button" type="button" aria-label="More options">
+                    ⋯
+                </button>
 
             </div>
 
             <div class="post-image"></div>
 
             <div class="post-caption">
-                <p>${escapeHTML(caption)}</p>
+
+                <button class="save-button" type="button" aria-label="Save post">
+                    ♡
+                </button>
+
+                <p>${escapeHTML(post.caption)}</p>
+
             </div>
         `;
 
-        feed.prepend(newPost);
+        return article;
 
-        captionInput.value = "";
+    }
 
+    readPosts().slice().reverse().forEach(post => {
+        feed?.prepend(createPostElement(post));
     });
 
+    createButton?.addEventListener('click', () => {
+        dialog?.showModal();
+    });
 
-    // Save a post
+    cancel?.addEventListener('click', () => {
+        dialog?.close();
+    });
 
-    document.addEventListener("click", function (event) {
+    form?.addEventListener('submit', event => {
 
-        const saveButton = event.target.closest(".save-button");
+        event.preventDefault();
 
-        if (!saveButton) {
+        const caption = captionInput.value.trim();
+
+        if (!caption) {
+            captionInput.focus();
             return;
         }
 
-        saveButton.classList.toggle("saved");
+        const posts = readPosts();
 
-        saveButton.textContent =
-            saveButton.classList.contains("saved") ? "♥" : "♡";
+        const post = {
+            id: Date.now(),
+            author: 'Your Profile',
+            location: 'Your location',
+            caption: caption,
+            createdAt: new Date().toISOString()
+        };
+
+        posts.push(post);
+
+        localStorage.setItem(
+            'photographicallyPosts',
+            JSON.stringify(posts)
+        );
+
+        feed?.prepend(createPostElement(post));
+
+        captionInput.value = '';
+
+        dialog.close();
 
     });
 
+    document.addEventListener('click', event => {
 
-    // Prevent user-entered text from being interpreted as HTML
+        const button = event.target.closest('.save-button');
 
-    function escapeHTML(text) {
+        if (!button) return;
 
-        const element = document.createElement("div");
+        button.classList.toggle('saved');
 
-        element.textContent = text;
+        button.textContent =
+            button.classList.contains('saved') ? '♥' : '♡';
 
-        return element.innerHTML;
+    });
 
-    }
+    document.querySelectorAll('.book-button').forEach((button, index) => {
+
+        const names = [
+            'Alex Morgan',
+            'Jordan Lee',
+            'Taylor Reed'
+        ];
+
+        button.addEventListener('click', () => {
+
+            location.href =
+                `photogrpaher.html?name=${encodeURIComponent(names[index] || names[0])}`;
+
+        });
+
+    });
 
 });
