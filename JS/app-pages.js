@@ -314,41 +314,49 @@ async function initProfile() {
         .addEventListener('click', close);
 
     // Save changes to Supabase
-    document.getElementById('profileForm')
-        .addEventListener('submit', async event => {
-            event.preventDefault();
+    // Save changes to Supabase
+document.getElementById('profileForm')
+    .addEventListener('submit', async event => {
+        event.preventDefault();
 
-            const updatedProfile = {
-                display_name: document.getElementById('editName').value.trim(),
-                location: document.getElementById('editLocation').value.trim(),
-                bio: document.getElementById('editBio').value.trim()
-            };
+        const updatedProfile = {
+            display_name: document.getElementById('editName').value.trim(),
+            location: document.getElementById('editLocation').value.trim(),
+            bio: document.getElementById('editBio').value.trim()
+        };
 
-            if (!updatedProfile.display_name) {
-                alert('Please enter your name.');
-                return;
-            }
+        if (!updatedProfile.display_name) {
+            alert('Please enter your name.');
+            return;
+        }
 
-            const { error } = await supabaseClient
-                .from('profiles')
-                .update(updatedProfile)
-                .eq('id', user.id);
+        console.log('Attempting to save:', updatedProfile);
+        console.log('Logged-in user ID:', user.id);
 
-            if (error) {
-                console.error('Profile update failed:', error);
-                alert('Could not save your profile: ' + error.message);
-                return;
-            }
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .update(updatedProfile)
+            .eq('id', user.id)
+            .select()
+            .single();
 
-            profile.name = updatedProfile.display_name;
-            profile.location = updatedProfile.location;
-            profile.bio = updatedProfile.bio;
+        if (error) {
+            console.error('Profile update failed:', error);
+            alert('Could not save your profile: ' + error.message);
+            return;
+        }
 
-            show();
-            close();
+        console.log('Supabase returned updated profile:', data);
 
-            alert('Your profile has been updated!');
-        });
+        profile.name = data.display_name;
+        profile.location = data.location || '';
+        profile.bio = data.bio || '';
+
+        show();
+        close();
+
+        alert('Your profile has been saved to Supabase!');
+    });
 
     // Profile tabs
     document.querySelectorAll('[data-tab]').forEach(button => {
