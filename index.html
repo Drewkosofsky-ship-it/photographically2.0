@@ -158,36 +158,73 @@
 
 
     <!-- Create Post Dialog -->
-    <dialog id="createPostDialog">
+    <!-- CREATE POST DIALOG -->
 
-        <form method="dialog" class="post-form">
+<dialog id="createPostDialog">
 
-            <h2>Create a post</h2>
+    <form class="post-form" id="createPostForm">
 
-            <label for="caption">Caption</label>
+        <h2>Create a post</h2>
 
-            <textarea
-                id="caption"
-                placeholder="Tell us about your photograph..."
-                required
-            ></textarea>
+        <p class="upload-description">
+            Share a photograph with the Photographically community.
+        </p>
 
-            <div class="dialog-actions">
-                <button type="button" id="cancelPostBtn">
-                    Cancel
-                </button>
+        <label for="postPhoto">Choose a photograph</label>
 
-                <button type="submit" id="publishPostBtn">
-                    Publish
-                </button>
-            </div>
+        <input
+            type="file"
+            id="postPhoto"
+            accept="image/jpeg,image/png,image/webp"
+            required
+        >
 
-        </form>
+        <div id="photoPreview" class="photo-preview">
+            <span>Your photograph preview will appear here.</span>
+        </div>
 
-    </dialog>
+        <label for="caption">Caption</label>
+
+        <textarea
+            id="caption"
+            placeholder="Tell us about your photograph..."
+            maxlength="500"
+            required
+        ></textarea>
+
+        <label for="postCategory">Photography category</label>
+
+        <select id="postCategory" required>
+            <option value="">Choose a category</option>
+            <option value="nature">Nature</option>
+            <option value="architecture">Architecture</option>
+            <option value="portrait">Portrait</option>
+            <option value="street">Street</option>
+            <option value="landscape">Landscape</option>
+            <option value="other">Other</option>
+        </select>
+
+        <div class="dialog-actions">
+
+            <button type="button" id="cancelPostBtn">
+                Cancel
+            </button>
+
+            <button type="submit" id="publishPostBtn">
+                Publish photograph
+            </button>
+
+        </div>
+
+        <p id="postFeedback" role="status"></p>
+
+    </form>
+
+</dialog>
 
 
     <script src="JS/main.js"></script>
-    <script src="JS/home.js"></script>
+<script src="JS/photo-store.js"></script>
+<script src="JS/home.js"></script>
 </body>
 </html>

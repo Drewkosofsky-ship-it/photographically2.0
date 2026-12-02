@@ -233,124 +233,167 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // PROFILE
 
-    function initProfile() {
+    async function initProfile() {
 
-        const defaults = {
-            name: 'Your Name',
-            location: 'Add your location',
-            bio: 'Share a little about yourself and the photography you love.'
-        };
+    const defaults = {
+        name: 'Your Name',
+        location: 'Add your location',
+        bio: 'Share a little about yourself and the photography you love.'
+    };
 
-        const profile = {
-            ...defaults,
-            ...read('photographicallyProfile', {})
-        };
+    const profile = {
+        ...defaults,
+        ...read('photographicallyProfile', {})
+    };
 
-        const dialog = document.getElementById('profileDialog');
+    const dialog = document.getElementById('profileDialog');
 
-        const show = () => {
+    function show() {
 
-            document.getElementById('profileName').textContent = profile.name;
+        document.getElementById('profileName').textContent =
+            profile.name;
 
-            document.getElementById('profileLocation').textContent =
-                profile.location || 'Location not added';
+        document.getElementById('profileLocation').textContent =
+            profile.location || 'Location not added';
 
-            document.getElementById('profileBio').textContent =
-                profile.bio || 'No bio added yet.';
+        document.getElementById('profileBio').textContent =
+            profile.bio || 'No bio added yet.';
 
-            document.getElementById('aboutDetails').textContent =
-                `${profile.name}${profile.location ? ` is based in ${profile.location}` : ''}. ${profile.bio}`;
+        document.getElementById('aboutDetails').textContent =
+            `${profile.name}. ${profile.bio}`;
 
-            document.getElementById('profileInitials').textContent =
-                initials(profile.name);
+        document.getElementById('profileInitials').textContent =
+            initials(profile.name);
 
-            document.getElementById('editName').value = profile.name;
+        document.getElementById('editName').value =
+            profile.name;
 
-            document.getElementById('editLocation').value =
-                profile.location === defaults.location ? '' : profile.location;
+        document.getElementById('editLocation').value =
+            profile.location === defaults.location ? '' : profile.location;
 
-            document.getElementById('editBio').value =
-                profile.bio === defaults.bio ? '' : profile.bio;
+        document.getElementById('editBio').value =
+            profile.bio === defaults.bio ? '' : profile.bio;
 
-        };
+    }
 
-        document.getElementById('editProfileButton').addEventListener('click', () => {
 
-            show();
+    document.getElementById('editProfileButton').addEventListener('click', () => {
 
-            dialog.showModal();
+        show();
 
-        });
+        dialog.showModal();
 
-        const close = () => dialog.close();
+    });
 
-        document.getElementById('closeProfileDialog').addEventListener('click', close);
 
-        document.getElementById('cancelProfileEdit').addEventListener('click', close);
+    const close = () => dialog.close();
 
-        document.getElementById('profileForm').addEventListener('submit', event => {
+    document.getElementById('closeProfileDialog')
+        .addEventListener('click', close);
 
-            event.preventDefault();
+    document.getElementById('cancelProfileEdit')
+        .addEventListener('click', close);
 
-            profile.name = document.getElementById('editName').value.trim();
 
-            profile.location = document.getElementById('editLocation').value.trim();
+    document.getElementById('profileForm').addEventListener('submit', event => {
 
-            profile.bio = document.getElementById('editBio').value.trim();
+        event.preventDefault();
 
-            write('photographicallyProfile', profile);
+        profile.name =
+            document.getElementById('editName').value.trim();
 
-            show();
+        profile.location =
+            document.getElementById('editLocation').value.trim();
 
-            close();
+        profile.bio =
+            document.getElementById('editBio').value.trim();
 
-        });
+        write('photographicallyProfile', profile);
 
-        document.querySelectorAll('[data-tab]').forEach(button => {
+        show();
 
-            button.addEventListener('click', () => {
+        close();
 
-                document.querySelectorAll('[data-tab]').forEach(b => {
-                    b.classList.toggle('active', b === button);
-                });
+    });
 
-                ['posts', 'about', 'bookings'].forEach(tab => {
 
-                    document.getElementById(
-                        `profile${tab[0].toUpperCase() + tab.slice(1)}`
-                    ).hidden = button.dataset.tab !== tab;
+    // PROFILE TABS
 
-                });
+    document.querySelectorAll('[data-tab]').forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            document.querySelectorAll('[data-tab]').forEach(item => {
+                item.classList.toggle('active', item === button);
+            });
+
+            ['posts', 'about', 'bookings'].forEach(tab => {
+
+                document.getElementById(
+                    `profile${tab[0].toUpperCase() + tab.slice(1)}`
+                ).hidden = button.dataset.tab !== tab;
 
             });
 
         });
 
-        const posts = read('photographicallyPosts', []);
+    });
 
-        document.getElementById('postCount').textContent = posts.length;
 
-        const postGrid = document.getElementById('profilePostGrid');
+    // LOAD PHOTOGRAPHS FROM INDEXEDDB
 
-        const emptyState = document.getElementById('profileEmptyState');
+    const postGrid =
+        document.getElementById('profilePostGrid');
 
-        if (posts.length) {
+    const emptyState =
+        document.getElementById('profileEmptyState');
+
+    try {
+
+        const posts = await PhotoStore.getAll();
+
+        document.getElementById('postCount').textContent =
+            posts.length;
+
+        if (posts.length > 0) {
 
             emptyState.hidden = true;
 
-            postGrid.innerHTML = posts.slice().reverse().map(post => `
-                <article class="profile-post-card">
-                    <div class="profile-post-art"></div>
-                    <p>${safe(post.caption)}</p>
-                </article>
-            `).join('');
+            posts.forEach(post => {
+
+                const card = document.createElement('article');
+
+                card.className = 'profile-post-card';
+
+                const image = document.createElement('img');
+
+                image.src = URL.createObjectURL(post.image);
+
+                image.alt = post.caption;
+
+                image.className = 'profile-gallery-image';
+
+                const caption = document.createElement('p');
+
+                caption.textContent = post.caption;
+
+                card.append(image, caption);
+
+                postGrid.appendChild(card);
+
+            });
 
         }
 
-        show();
+    } catch (error) {
+
+        console.error('Could not load profile photographs:', error);
 
     }
 
+    show();
+
+}
 
     // BOOKINGS
 

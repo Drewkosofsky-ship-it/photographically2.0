@@ -804,3 +804,35 @@
     }
 
 }
+/* UPLOADED PHOTOGRAPHS */
+
+.profile-gallery-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.discover-uploaded-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.community-photo-card {
+    cursor: default;
+}
+
+.community-photo-card:hover {
+    transform: translateY(-3px);
+    transition: transform 0.2s ease;
+}
+
+.profile-post-card {
+    min-width: 0;
+}
+
+.profile-post-card p {
+    overflow-wrap: anywhere;
+}

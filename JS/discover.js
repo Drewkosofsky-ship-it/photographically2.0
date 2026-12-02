@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
 
     const categoryButtons =
         document.querySelectorAll('.category');
@@ -9,25 +9,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchButton =
         document.getElementById('searchButton');
 
-    const cards =
-        document.querySelectorAll('.discover-card');
+    const grid =
+        document.querySelector('.discover-grid');
 
     const noResults =
         document.getElementById('noResults');
 
     let selectedCategory = 'all';
 
+
     function filterCards() {
 
         const searchText =
             searchInput.value.toLowerCase().trim();
 
+        const cards =
+            document.querySelectorAll('.discover-card');
+
         let visibleCards = 0;
 
-        cards.forEach(function (card) {
+        cards.forEach(card => {
 
-            const category =
-                card.dataset.category;
+            const category = card.dataset.category;
 
             const searchableText =
                 card.textContent.toLowerCase();
@@ -39,16 +42,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const matchesSearch =
                 searchableText.includes(searchText);
 
+            card.style.display =
+                matchesCategory && matchesSearch ? 'block' : 'none';
+
             if (matchesCategory && matchesSearch) {
-
-                card.style.display = 'block';
-
                 visibleCards++;
-
-            } else {
-
-                card.style.display = 'none';
-
             }
 
         });
@@ -58,20 +56,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // CATEGORY BUTTONS
+    // CATEGORY FILTERS
 
-    categoryButtons.forEach(function (button) {
+    categoryButtons.forEach(button => {
 
-        button.addEventListener('click', function () {
+        button.addEventListener('click', () => {
 
-            categoryButtons.forEach(function (item) {
+            categoryButtons.forEach(item => {
                 item.classList.remove('active');
             });
 
-            this.classList.add('active');
+            button.classList.add('active');
 
-            selectedCategory =
-                this.dataset.category;
+            selectedCategory = button.dataset.category;
 
             filterCards();
 
@@ -80,48 +77,81 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // SEARCH BUTTON
-
     searchButton.addEventListener('click', filterCards);
-
-
-    // SEARCH WHILE TYPING
 
     searchInput.addEventListener('input', filterCards);
 
 
-    // OPEN PHOTOGRAPHER PROFILES
+    // PHOTOGRAPHER PROFILE LINKS
 
-    cards.forEach(function (card, index) {
+    document.querySelectorAll('.book-button').forEach((button, index) => {
 
-        card.addEventListener('click', function () {
+        const names = [
+            'Alex Morgan',
+            'Jordan Lee',
+            'Taylor Reed'
+        ];
 
-            const names = [
-                'Alex Morgan',
-                'Jordan Lee',
-                'Taylor Reed'
-            ];
+        button.addEventListener('click', () => {
 
-            const photographer = names[index % names.length];
-
-            window.location.href =
-                'photogrpaher.html?name=' + encodeURIComponent(photographer);
+            location.href =
+                `photogrpaher.html?name=${encodeURIComponent(names[index] || names[0])}`;
 
         });
 
     });
 
 
-    // CREATE POST BUTTON
+    // LOAD COMMUNITY PHOTOGRAPHS
 
-    document.querySelectorAll('.create-post').forEach(function (button) {
+    try {
 
-        button.addEventListener('click', function () {
+        const posts = await PhotoStore.getAll();
 
-            window.location.href = 'index.html';
+        posts.forEach(post => {
+
+            const card = document.createElement('article');
+
+            card.className = 'discover-card community-photo-card';
+
+            card.dataset.category = post.category;
+
+            const image = document.createElement('img');
+
+            image.src = URL.createObjectURL(post.image);
+
+            image.alt = post.caption;
+
+            image.className = 'discover-uploaded-image';
+
+            const info = document.createElement('div');
+
+            info.className = 'discover-card-info';
+
+            const title = document.createElement('h4');
+
+            title.textContent = post.caption;
+
+            const author = document.createElement('p');
+
+            author.textContent =
+                `${post.author} · ${post.category}`;
+
+            info.append(title, author);
+
+            card.append(image, info);
+
+            grid.prepend(card);
 
         });
 
-    });
+    } catch (error) {
+
+        console.error('Could not load Discover photographs:', error);
+
+    }
+
+
+    filterCards();
 
 });
