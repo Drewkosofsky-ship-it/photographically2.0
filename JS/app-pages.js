@@ -1,3 +1,6 @@
+
+// PHOTOGRAPHICALLY APP PAGES
+
 document.addEventListener('DOMContentLoaded', () => {
 
     const page = document.body.dataset.page;
@@ -375,6 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById(
                         `profile${tab[0].toUpperCase() + tab.slice(1)}`
                     ).hidden = button.dataset.tab !== tab;
+
                 });
 
             });
@@ -382,43 +386,65 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
 
-        // Load existing photographs
+        // Load the logged-in user's photographs from Supabase
         const postGrid = document.getElementById('profilePostGrid');
         const emptyState = document.getElementById('profileEmptyState');
 
         try {
 
-            const posts = await PhotoStore.getAll();
+            // Retrieve photographs from Supabase
+            const allPosts = await PhotoStore.getAll();
 
+            // Only display photographs belonging to this user
+            const userPosts = allPosts.filter(post =>
+                post.userId === user.id
+            );
+
+            // Update the profile photograph count
             document.getElementById('postCount').textContent =
-                posts.length;
+                userPosts.length;
 
-            if (posts.length > 0) {
+            // Clear the existing gallery
+            postGrid.innerHTML = '';
+
+            if (userPosts.length > 0) {
 
                 emptyState.hidden = true;
 
-                posts.forEach(post => {
+                userPosts.forEach(post => {
 
                     const card = document.createElement('article');
                     card.className = 'profile-post-card';
 
+                    // Display the Supabase image URL directly
                     const image = document.createElement('img');
-                    image.src = URL.createObjectURL(post.imageUrl);
+
+                    image.src = post.imageUrl;
                     image.alt = post.caption || 'Photography post';
                     image.className = 'profile-gallery-image';
 
+                    // Display the caption
                     const caption = document.createElement('p');
                     caption.textContent = post.caption || '';
 
                     card.append(image, caption);
+
                     postGrid.appendChild(card);
 
                 });
 
+            } else {
+
+                emptyState.hidden = false;
+
             }
 
         } catch (error) {
+
             console.error('Could not load photographs:', error);
+
+            emptyState.hidden = false;
+
         }
 
         show();
