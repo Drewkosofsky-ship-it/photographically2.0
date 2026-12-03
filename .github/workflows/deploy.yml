@@ -1,0 +1,22 @@
+
+name: Deploy Photographically
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Update website
+        run: |
+          cd /var/www/photographically
+          git fetch origin main
+          git reset --hard origin/main
+          sudo chown -R azureuser:www-data /var/www/photographically
+          sudo chmod -R u+rwX,g+rX,o+rX /var/www/photographically
