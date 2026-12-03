@@ -1,133 +1,171 @@
+
 // PHOTOGRAPHICALLY PHOTO STORAGE
-// Uses IndexedDB to save uploaded image files in the browser.
+// Saves photographs in Supabase Storage and post details in Supabase.
 
 window.PhotoStore = (() => {
 
-    const DATABASE_NAME = 'PhotographicallyDatabase';
-    const STORE_NAME = 'photos';
-    const DATABASE_VERSION = 1;
+    const BUCKET_NAME = 'photos';
 
-    function openDatabase() {
+    async function getCurrentUser() {
+        const { data, error } = await supabaseClient.auth.getUser();
 
-        return new Promise((resolve, reject) => {
+        if (error || !data.user) {
+            throw new Error('Please log in before publishing a photograph.');
+        }
 
-            const request = indexedDB.open(
-                DATABASE_NAME,
-                DATABASE_VERSION
-            );
-
-            request.onupgradeneeded = event => {
-
-                const database = event.target.result;
-
-                if (!database.objectStoreNames.contains(STORE_NAME)) {
-
-                    database.createObjectStore(STORE_NAME, {
-                        keyPath: 'id'
-                    });
-
-                }
-
-            };
-
-            request.onsuccess = () => resolve(request.result);
-
-            request.onerror = () => reject(request.error);
-
-        });
-
+        return data.user;
     }
 
+    function getFileExtension(file) {
+        const extensions = {
+            'image/jpeg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/gif': 'gif'
+        };
 
+        return extensions[file.type] || 'jpg';
+    }
+
+    // Upload a photograph and save its post information.
     async function add(post) {
 
-        const database = await openDatabase();
+        const user = await getCurrentUser();
 
-        return new Promise((resolve, reject) => {
+        const extension = getFileExtension(post.image);
+        const imagePath = `${user.id}/${post.id}.${extension}`;
 
-            const transaction = database.transaction(
-                STORE_NAME,
-                'readwrite'
-            );
+        // Upload the actual image to Supabase Storage.
+        const { error: uploadError } = await supabaseClient
+            .storage
+            .from(BUCKET_NAME)
+            .upload(imagePath, post.image, {
+                contentType: post.image.type,
+                upsert: false
+            });
 
-            transaction.objectStore(STORE_NAME).add(post);
+        if (uploadError) {
+            throw uploadError;
+        }
 
-            transaction.oncomplete = () => {
-                database.close();
-                resolve(post);
-            };
+        // Save the photograph's information in the posts table.
+        const { data, error: insertError } = await supabaseClient
+            .from('posts')
+            .insert({
+                id: post.id,
+                user_id: user.id,
+                image_path: imagePath,
+                caption: post.caption,
+                category: post.category
+            })
+            .select()
+            .single();
 
-            transaction.onerror = () => {
-                database.close();
-                reject(transaction.error);
-            };
+        if (insertError) {
 
-        });
+            // Remove the uploaded image if saving the post failed.
+            await supabaseClient
+                .storage
+                .from(BUCKET_NAME)
+                .remove([imagePath]);
 
+            throw insertError;
+        }
+
+        return data;
     }
 
-
+    // Get posts from Supabase and prepare them for the feed.
     async function getAll() {
 
-        const database = await openDatabase();
+        const { data: posts, error } = await supabaseClient
+            .from('posts')
+            .select('*')
+            .order('created_at', { ascending: false });
 
-        return new Promise((resolve, reject) => {
+        if (error) {
+            throw error;
+        }
 
-            const transaction = database.transaction(
-                STORE_NAME,
-                'readonly'
-            );
+        if (!posts || posts.length === 0) {
+            return [];
+        }
 
-            const request = transaction
-                .objectStore(STORE_NAME)
-                .getAll();
+        // Get the public image URLs.
+        const userIds = [...new Set(posts.map(post => post.user_id))];
 
-            request.onsuccess = () => {
+        const { data: profiles, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('id, display_name, location')
+            .in('id', userIds);
 
-                const posts = request.result.sort(
-                    (a, b) => b.createdAt - a.createdAt
-                );
+        if (profileError) {
+            console.warn('Could not load profile details:', profileError);
+        }
 
-                resolve(posts);
+        const profileMap = new Map(
+            (profiles || []).map(profile => [profile.id, profile])
+        );
 
+        return posts.map(post => {
+
+            const profile = profileMap.get(post.user_id);
+
+            const { data: imageData } = supabaseClient
+                .storage
+                .from(BUCKET_NAME)
+                .getPublicUrl(post.image_path);
+
+            return {
+                id: post.id,
+                author: profile?.display_name || 'Photographer',
+                location: profile?.location || '',
+                caption: post.caption,
+                category: post.category,
+                imageUrl: imageData.publicUrl,
+                createdAt: new Date(post.created_at).getTime(),
+                userId: post.user_id
             };
-
-            request.onerror = () => reject(request.error);
-
-            transaction.oncomplete = () => database.close();
-
         });
-
     }
 
-
+    // Delete a post and its image from Supabase.
     async function remove(id) {
 
-        const database = await openDatabase();
+        const user = await getCurrentUser();
 
-        return new Promise((resolve, reject) => {
+        const { data: post, error: findError } = await supabaseClient
+            .from('posts')
+            .select('id, user_id, image_path')
+            .eq('id', id)
+            .single();
 
-            const transaction = database.transaction(
-                STORE_NAME,
-                'readwrite'
-            );
+        if (findError) {
+            throw findError;
+        }
 
-            transaction.objectStore(STORE_NAME).delete(id);
+        if (post.user_id !== user.id) {
+            throw new Error('You can only delete your own photographs.');
+        }
 
-            transaction.oncomplete = () => {
-                database.close();
-                resolve();
-            };
+        const { error: deleteError } = await supabaseClient
+            .from('posts')
+            .delete()
+            .eq('id', id);
 
-            transaction.onerror = () => {
-                database.close();
-                reject(transaction.error);
-            };
+        if (deleteError) {
+            throw deleteError;
+        }
 
-        });
+        const { error: storageError } = await supabaseClient
+            .storage
+            .from(BUCKET_NAME)
+            .remove([post.image_path]);
 
+        if (storageError) {
+            console.error('Post deleted, but image cleanup failed:', storageError);
+        }
     }
-
 
     return {
         add,

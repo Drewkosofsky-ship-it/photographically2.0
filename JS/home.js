@@ -1,3 +1,6 @@
+
+// PHOTOGRAPHICALLY HOME PAGE
+
 document.addEventListener('DOMContentLoaded', async () => {
 
     const createButton = document.getElementById('createPostBtn');
@@ -19,71 +22,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     let previewURL = null;
 
 
-    function escapeHTML(value) {
-
-        return String(value ?? '').replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[char]));
-
-    }
-
-
-    function getProfile() {
-
-        try {
-
-            return JSON.parse(
-                localStorage.getItem('photographicallyProfile')
-            ) || {};
-
-        } catch {
-
-            return {};
-
-        }
-
-    }
-
-
+    // Creates a post card for the photography feed.
     function createPostElement(post) {
 
         const article = document.createElement('article');
-
         article.className = 'post-card';
 
-        const imageURL = URL.createObjectURL(post.image);
-
         article.innerHTML = `
-
             <div class="post-header">
 
                 <div class="avatar"></div>
 
                 <div class="post-user">
-
-                    <h3>${escapeHTML(post.author)}</h3>
-
-                    <p>${escapeHTML(post.location || 'Photographically community')}</p>
-
+                    <h3 class="post-author"></h3>
+                    <p class="post-location"></p>
                 </div>
 
-                <span class="post-category">
-                    ${escapeHTML(post.category)}
-                </span>
+                <span class="post-category"></span>
 
             </div>
 
             <div class="post-image">
-
-                <img
-                    src="${imageURL}"
-                    alt="${escapeHTML(post.caption)}"
-                >
-
+                <img class="feed-photo" alt="">
             </div>
 
             <div class="post-caption">
@@ -92,17 +52,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                     ♡
                 </button>
 
-                <p>${escapeHTML(post.caption)}</p>
+                <p class="post-text"></p>
 
             </div>
-
         `;
 
-        return article;
+        article.querySelector('.post-author').textContent =
+            post.author || 'Photographer';
 
+        article.querySelector('.post-location').textContent =
+            post.location || 'Photographically community';
+
+        article.querySelector('.post-category').textContent =
+            post.category || 'Photography';
+
+        const image = article.querySelector('.feed-photo');
+
+        image.src = post.imageUrl;
+        image.alt = post.caption || 'Shared photograph';
+
+        article.querySelector('.post-text').textContent =
+            post.caption || '';
+
+        return article;
     }
 
 
+    // Loads posts saved in Supabase.
     async function loadPosts() {
 
         try {
@@ -110,9 +86,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const posts = await PhotoStore.getAll();
 
             posts.forEach(post => {
-
                 feed.prepend(createPostElement(post));
-
             });
 
         } catch (error) {
@@ -120,10 +94,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('Could not load photographs:', error);
 
         }
-
     }
 
 
+    // Opens the Create Post dialog.
     createButton?.addEventListener('click', () => {
 
         feedback.textContent = '';
@@ -133,6 +107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Closes the Create Post dialog.
     cancelButton?.addEventListener('click', () => {
 
         dialog.close();
@@ -140,6 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Handles photograph selection and preview.
     photoInput.addEventListener('change', () => {
 
         const file = photoInput.files[0];
@@ -158,7 +134,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (file.size > 10 * 1024 * 1024) {
 
-            feedback.textContent = 'Please choose an image smaller than 10 MB.';
+            feedback.textContent =
+                'Please choose an image smaller than 10 MB.';
 
             photoInput.value = '';
 
@@ -169,9 +146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         selectedImage = file;
 
         if (previewURL) {
-
             URL.revokeObjectURL(previewURL);
-
         }
 
         previewURL = URL.createObjectURL(file);
@@ -185,35 +160,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Publishes a photograph to Supabase.
     form.addEventListener('submit', async event => {
 
         event.preventDefault();
 
         if (!selectedImage) {
 
-            feedback.textContent = 'Please choose a photograph first.';
+            feedback.textContent =
+                'Please choose a photograph first.';
 
             return;
 
         }
 
-        const profile = getProfile();
-
         const post = {
 
             id: crypto.randomUUID(),
-
-            author: profile.name || 'Photographer',
-
-            location: profile.location || '',
 
             caption: captionInput.value.trim(),
 
             category: categoryInput.value,
 
-            image: selectedImage,
-
-            createdAt: Date.now()
+            image: selectedImage
 
         };
 
@@ -221,18 +190,34 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('publishPostBtn');
 
         publishButton.disabled = true;
-
         publishButton.textContent = 'Publishing...';
+
+        feedback.textContent = '';
 
         try {
 
+            // Upload the image and save its details.
             await PhotoStore.add(post);
 
-            feed.prepend(createPostElement(post));
+            // Reload posts from Supabase to get the public image URL.
+            const savedPosts = await PhotoStore.getAll();
+
+            const savedPost = savedPosts.find(
+                item => item.id === post.id
+            );
+
+            if (savedPost) {
+                feed.prepend(createPostElement(savedPost));
+            }
 
             form.reset();
 
             selectedImage = null;
+
+            if (previewURL) {
+                URL.revokeObjectURL(previewURL);
+                previewURL = null;
+            }
 
             preview.innerHTML =
                 '<span>Your photograph preview will appear here.</span>';
@@ -241,15 +226,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         } catch (error) {
 
-            console.error(error);
+            console.error('Could not publish photograph:', error);
 
             feedback.textContent =
-                'Something went wrong saving your photograph. Please try again.';
+                error.message ||
+                'Something went wrong. Please try again.';
 
         } finally {
 
             publishButton.disabled = false;
-
             publishButton.textContent = 'Publish photograph';
 
         }
@@ -257,6 +242,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Handles the save button on posts.
     document.addEventListener('click', event => {
 
         const button = event.target.closest('.save-button');
@@ -271,6 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Handles the sample photographer booking buttons.
     document.querySelectorAll('.book-button').forEach((button, index) => {
 
         const names = [
@@ -289,6 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
 
+    // Load existing posts when the home page opens.
     await loadPosts();
 
 });
