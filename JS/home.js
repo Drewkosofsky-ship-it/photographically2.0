@@ -25,57 +25,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Creates a post card for the photography feed.
     function createPostElement(post) {
 
-        const article = document.createElement('article');
-        article.className = 'post-card';
+    const article = document.createElement('article');
 
-        article.innerHTML = `
-            <div class="post-header">
+    article.className = 'post-card';
 
-                <div class="avatar"></div>
+    article.innerHTML = `
+        <div class="post-header">
+            <div class="avatar"></div>
 
-                <div class="post-user">
-                    <h3 class="post-author"></h3>
-                    <p class="post-location"></p>
-                </div>
-
-                <span class="post-category"></span>
-
+            <div class="post-user">
+                <h3 class="post-author"></h3>
+                <p class="post-location"></p>
             </div>
 
-            <div class="post-image">
-                <img class="feed-photo" alt="">
-            </div>
+            <span class="post-category"></span>
+        </div>
 
-            <div class="post-caption">
+        <div class="post-image">
+            <img class="feed-photo" alt="">
+        </div>
 
-                <button class="save-button" type="button">
-                    ♡
-                </button>
+        <div class="post-caption">
+            <button class="save-button" type="button">♡</button>
+            <p class="post-text"></p>
+        </div>
+    `;
 
-                <p class="post-text"></p>
+    article.querySelector('.post-author').textContent =
+        post.author || 'Photographer';
 
-            </div>
-        `;
+    article.querySelector('.post-location').textContent =
+        post.location || '';
 
-        article.querySelector('.post-author').textContent =
-            post.author || 'Photographer';
+    article.querySelector('.post-category').textContent =
+        post.category || 'Photography';
 
-        article.querySelector('.post-location').textContent =
-            post.location || 'Photographically community';
+    const image = article.querySelector('.feed-photo');
 
-        article.querySelector('.post-category').textContent =
-            post.category || 'Photography';
+    image.src = post.imageUrl;
+    image.alt = post.caption || 'Shared photograph';
 
-        const image = article.querySelector('.feed-photo');
+    article.querySelector('.post-text').textContent =
+        post.caption || '';
 
-        image.src = post.imageUrl;
-        image.alt = post.caption || 'Shared photograph';
-
-        article.querySelector('.post-text').textContent =
-            post.caption || '';
-
-        return article;
-    }
+    return article;
+}
 
 
     // Loads posts saved in Supabase.
