@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     card.className = 'profile-post-card';
 
                     const image = document.createElement('img');
-                    image.src = URL.createObjectURL(post.image);
+                    image.src = URL.createObjectURL(post.imageUrl);
                     image.alt = post.caption || 'Photography post';
                     image.className = 'profile-gallery-image';
 
