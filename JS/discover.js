@@ -104,54 +104,63 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // LOAD COMMUNITY PHOTOGRAPHS
 
-    try {
+    
+// LOAD COMMUNITY PHOTOGRAPHS
 
-        const posts = await PhotoStore.getAll();
+try {
 
-        posts.forEach(post => {
+    const posts = await PhotoStore.getAll();
 
-            const card = document.createElement('article');
+    posts.forEach(post => {
 
-            card.className = 'discover-card community-photo-card';
+        const card = document.createElement('article');
 
-            card.dataset.category = post.category;
+        card.className = 'discover-card community-photo-card';
 
-            const image = document.createElement('img');
+        card.dataset.category = post.category.toLowerCase();
 
-            image.src = URL.createObjectURL(post.image);
+        // Create the uploaded image
+        const image = document.createElement('img');
 
-            image.alt = post.caption;
+        image.src = post.imageUrl;
 
-            image.className = 'discover-uploaded-image';
+        image.alt = post.caption || 'Community photograph';
 
-            const info = document.createElement('div');
+        image.className = 'discover-uploaded-image';
 
-            info.className = 'discover-card-info';
+        image.loading = 'lazy';
 
-            const title = document.createElement('h4');
+        // Create the information section
+        const info = document.createElement('div');
 
-            title.textContent = post.caption;
+        info.className = 'discover-card-info';
 
-            const author = document.createElement('p');
+        const title = document.createElement('h4');
 
-            author.textContent =
-                `${post.author} · ${post.category}`;
+        title.textContent = post.caption || 'Untitled photograph';
 
-            info.append(title, author);
+        const author = document.createElement('p');
 
-            card.append(image, info);
+        author.textContent =
+            `${post.author} · ${post.category}`;
 
-            grid.prepend(card);
+        info.append(title, author);
 
-        });
+        card.append(image, info);
 
-    } catch (error) {
+        // Add the photo to Discover
+        grid.prepend(card);
 
-        console.error('Could not load Discover photographs:', error);
+    });
 
-    }
+} catch (error) {
 
+    console.error(
+        'Could not load Discover photographs:',
+        error
+    );
 
-    filterCards();
+}
+ filterCards();
 
 });
