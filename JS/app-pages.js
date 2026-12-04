@@ -50,188 +50,233 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // MESSAGES
 
-    function initMessages() {
-
-        const people = [
-            {
-                id: 'alex',
-                name: 'Alex Morgan',
-                meta: 'Photographer · New York',
-                preview: 'Thanks! I can send over a few ideas.',
-                initials: 'AM',
-                avatar: 'avatar-a',
-                messages: [
-                    {
-                        from: 'them',
-                        text: 'Hi! Thanks for reaching out. What kind of session are you thinking about?'
-                    },
-                    {
-                        from: 'me',
-                        text: 'I am interested in setting up a portrait session. I love natural light and outdoor locations.'
-                    },
-                    {
-                        from: 'them',
-                        text: 'Thanks! I can send over a few ideas.'
-                    }
-                ]
-            },
-            {
-                id: 'jordan',
-                name: 'Jordan Lee',
-                meta: 'Portrait photographer · Chicago',
-                preview: 'That location would work perfectly.',
-                initials: 'JL',
-                avatar: 'avatar-b',
-                messages: [
-                    {
-                        from: 'them',
-                        text: 'That location would work perfectly.'
-                    }
-                ]
-            },
-            {
-                id: 'taylor',
-                name: 'Taylor Reed',
-                meta: 'Event photographer · Indianapolis',
-                preview: 'Let me check my availability.',
-                initials: 'TR',
-                avatar: 'avatar-c',
-                messages: [
-                    {
-                        from: 'me',
-                        text: 'Are you available for an event next month?'
-                    },
-                    {
-                        from: 'them',
-                        text: 'Let me check my availability.'
-                    }
-                ]
-            }
-        ];
-
-        const requestedName = new URLSearchParams(location.search).get('to');
-
-        let selected = ({
-            'Alex Morgan': 'alex',
-            'Jordan Lee': 'jordan',
-            'Taylor Reed': 'taylor'
-        })[requestedName] || 'alex';
-
-        const stored = read('photographicallyChats', {});
-
-        people.forEach(person => {
-            if (stored[person.id]) {
-                person.messages = stored[person.id];
-            }
-        });
-
-        const list = document.getElementById('conversationList');
-        const chat = document.getElementById('chatMessages');
-        const search = document.getElementById('conversationSearch');
-
-        function renderList() {
-
-            const term = search.value.toLowerCase();
-
-            const matches = people.filter(person =>
-                `${person.name} ${person.meta}`.toLowerCase().includes(term)
-            );
-
-            list.innerHTML = matches.map(person => `
-                <button class="conversation-item ${person.id === selected ? 'active' : ''}"
-                        data-person="${person.id}">
-
-                    <span class="avatar ${person.avatar}">
-                        ${person.initials}
-                    </span>
-
-                    <span class="conversation-copy">
-                        <strong>${safe(person.name)}</strong>
-                        <span>${safe(person.messages.at(-1)?.text || person.preview)}</span>
-                    </span>
-
-                </button>
-            `).join('') || '<p class="muted-text">No conversations found.</p>';
-
-            document.getElementById('conversationCount').textContent = people.length;
-        }
-
-        function renderChat() {
-
-            const person = people.find(person => person.id === selected);
-
-            document.getElementById('chatName').textContent = person.name;
-            document.getElementById('chatStatus').textContent = person.meta;
-
-            document.querySelector('.chat-header .avatar').textContent = person.initials;
-
-            document.querySelector('.chat-header .avatar').className =
-                `avatar ${person.avatar}`;
-
-            document.querySelector('.chat-header .text-link').href =
-                `photogrpaher.html?name=${encodeURIComponent(person.name)}`;
-
-            chat.innerHTML = person.messages.map(message => `
-                <div class="message-bubble ${message.from === 'me' ? 'mine' : ''}">
-                    ${safe(message.text)}
-                    <time>${safe(message.time || '')}</time>
-                </div>
-            `).join('');
-
-            chat.scrollTop = chat.scrollHeight;
-
-            renderList();
-        }
-
-        list.addEventListener('click', event => {
-
-            const button = event.target.closest('[data-person]');
-
-            if (!button) return;
-
-            selected = button.dataset.person;
-
-            renderChat();
-
-        });
-
-        search.addEventListener('input', renderList);
-
-        document.getElementById('messageForm').addEventListener('submit', event => {
-
-            event.preventDefault();
-
-            const input = document.getElementById('messageInput');
-            const text = input.value.trim();
-
-            if (!text) return;
-
-            const person = people.find(person => person.id === selected);
-
-            person.messages.push({
-                from: 'me',
-                text: text,
-                time: new Date().toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit'
-                })
-            });
-
-            const all = read('photographicallyChats', {});
-
-            all[selected] = person.messages;
-
-            write('photographicallyChats', all);
-
-            input.value = '';
-
-            renderChat();
-
-        });
-
-        renderChat();
-
+    // REAL SUPABASE MESSAGING
+async function initMessages() {
+    // 1. Verify user is logged in
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    if (authError || !user) {
+        window.location.href = 'auth.html';
+        return;
     }
+
+    const currentUserId = user.id;
+    let activeRecipientId = null;
+    let allProfiles = [];
+    let conversations = [];
+
+    const listContainer = document.getElementById('conversationList');
+    const chatContainer = document.getElementById('chatMessages');
+    const searchInput = document.getElementById('conversationSearch');
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    const chatName = document.getElementById('chatName');
+    const chatStatus = document.getElementById('chatStatus');
+    const chatAvatar = document.querySelector('.chat-header .avatar');
+    const countBadge = document.getElementById('conversationCount');
+
+    // Helper: Compute initials
+    const getInitials = name =>
+        String(name || 'Photographer')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part[0] || '')
+            .join('')
+            .toUpperCase() || 'P';
+
+    // Helper: Format message timestamp
+    const formatTime = isoDate => {
+        if (!isoDate) return '';
+        const d = new Date(isoDate);
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    };
+
+    // 2. Fetch all registered profiles (excluding self)
+    async function loadContacts() {
+        const { data: profiles, error } = await supabaseClient
+            .from('profiles')
+            .select('id, name, location, bio')
+            .neq('id', currentUserId);
+
+        if (error) {
+            console.error('Error fetching profiles:', error);
+            return;
+        }
+        allProfiles = profiles || [];
+    }
+
+    // 3. Fetch all messages involving the current user
+    async function fetchMessagesForChat(recipientId) {
+        if (!recipientId) return [];
+
+        const { data: messages, error } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .or(`and(sender_id.eq.${currentUserId},recipient_id.eq.${recipientId}),and(sender_id.eq.${recipientId},recipient_id.eq.${currentUserId})`)
+            .order('created_at', { ascending: true });
+
+        if (error) {
+            console.error('Error fetching messages:', error);
+            return [];
+        }
+        return messages || [];
+    }
+
+    // 4. Render Conversation Sidebar
+    async function renderConversationList() {
+        const searchTerm = (searchInput?.value || '').toLowerCase();
+        
+        // Fetch latest message per profile
+        const { data: userMessages } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .or(`sender_id.eq.${currentUserId},recipient_id.eq.${currentUserId}`)
+            .order('created_at', { ascending: false });
+
+        conversations = allProfiles.map(profile => {
+            const lastMsg = (userMessages || []).find(
+                m => (m.sender_id === profile.id && m.recipient_id === currentUserId) ||
+                     (m.sender_id === currentUserId && m.recipient_id === profile.id)
+            );
+            return {
+                ...profile,
+                lastMessage: lastMsg ? lastMsg.content : 'Start a conversation...',
+                lastTime: lastMsg ? lastMsg.created_at : null
+            };
+        });
+
+        // Filter based on search query
+        const filtered = conversations.filter(c =>
+            (c.name || 'Photographer').toLowerCase().includes(searchTerm) ||
+            (c.location || '').toLowerCase().includes(searchTerm)
+        );
+
+        if (countBadge) countBadge.textContent = filtered.length;
+
+        if (!filtered.length) {
+            listContainer.innerHTML = '<p class="muted-text" style="padding: 15px;">No contacts found in your community yet.</p>';
+            return;
+        }
+
+        listContainer.innerHTML = filtered.map(person => `
+            <button class="conversation-item ${person.id === activeRecipientId ? 'active' : ''}" data-person="${person.id}">
+                <span class="avatar avatar-a">${getInitials(person.name)}</span>
+                <span class="conversation-copy">
+                    <strong>${person.name || 'Photographer'}</strong>
+                    <span>${person.lastMessage}</span>
+                </span>
+            </button>
+        `).join('');
+    }
+
+    // 5. Render Active Chat
+    async function renderChat() {
+        if (!activeRecipientId) {
+            chatContainer.innerHTML = '<div class="empty-state" style="margin: auto;"><p>Select a photographer or contact to start messaging.</p></div>';
+            if (chatName) chatName.textContent = 'Select Conversation';
+            if (chatStatus) chatStatus.textContent = '';
+            return;
+        }
+
+        const activeProfile = allProfiles.find(p => p.id === activeRecipientId) || { name: 'Photographer' };
+        if (chatName) chatName.textContent = activeProfile.name || 'Photographer';
+        if (chatStatus) chatStatus.textContent = activeProfile.location || 'Community Member';
+        if (chatAvatar) chatAvatar.textContent = getInitials(activeProfile.name);
+
+        const link = document.querySelector('.chat-header .text-link');
+        if (link) {
+            link.href = `photographer.html?name=${encodeURIComponent(activeProfile.name || '')}`;
+            link.style.display = 'inline';
+        }
+
+        const messages = await fetchMessagesForChat(activeRecipientId);
+
+        if (!messages.length) {
+            chatContainer.innerHTML = '<div class="empty-state" style="margin: auto;"><p>No messages yet. Say hello!</p></div>';
+            return;
+        }
+
+        chatContainer.innerHTML = messages.map(msg => `
+            <div class="message-bubble ${msg.sender_id === currentUserId ? 'mine' : ''}">
+                ${msg.content}
+                <time>${formatTime(msg.created_at)}</time>
+            </div>
+        `).join('');
+
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // 6. Handle sending messages
+    messageForm?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const text = messageInput.value.trim();
+        if (!text || !activeRecipientId) return;
+
+        messageInput.value = '';
+
+        const { error } = await supabaseClient
+            .from('messages')
+            .insert([{
+                sender_id: currentUserId,
+                recipient_id: activeRecipientId,
+                content: text
+            }]);
+
+        if (error) {
+            console.error('Failed to send message:', error);
+            alert('Could not send message: ' + error.message);
+            return;
+        }
+
+        await renderChat();
+        await renderConversationList();
+    });
+
+    // 7. Click listener on conversation list
+    listContainer?.addEventListener('click', async event => {
+        const item = event.target.closest('[data-person]');
+        if (!item) return;
+
+        activeRecipientId = item.dataset.person;
+        await renderChat();
+        await renderConversationList();
+    });
+
+    // 8. Search filter input
+    searchInput?.addEventListener('input', renderConversationList);
+
+    // 9. Realtime Listener for incoming chat messages
+    supabaseClient
+        .channel('realtime:messages')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+            const newMsg = payload.new;
+            // If the message is between current user and active recipient, refresh chat immediately
+            if (
+                (newMsg.sender_id === activeRecipientId && newMsg.recipient_id === currentUserId) ||
+                (newMsg.sender_id === currentUserId && newMsg.recipient_id === activeRecipientId)
+            ) {
+                renderChat();
+            }
+            renderConversationList();
+        })
+        .subscribe();
+
+    // 10. Initial load
+    await loadContacts();
+
+    // Check if a recipient was passed in the URL (e.g. messages.html?to=<user_id>)
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetId = urlParams.get('to');
+    if (targetId && allProfiles.some(p => p.id === targetId)) {
+        activeRecipientId = targetId;
+    } else if (allProfiles.length > 0) {
+        activeRecipientId = allProfiles[0].id;
+    }
+
+    await renderConversationList();
+    await renderChat();
+}
+
 
 
     // PROFILE
