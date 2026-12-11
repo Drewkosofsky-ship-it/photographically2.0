@@ -428,3 +428,25 @@ a {
         padding: 12px 18px;
     }
 }
+.navigation-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+}
+
+.navigation-list li {
+    width: 100%;
+}
+
+.navigation-list .nav-link {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .navigation-list {
+        flex-direction: column;
+    }
+}

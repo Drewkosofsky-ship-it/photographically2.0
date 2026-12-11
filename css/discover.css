@@ -221,4 +221,37 @@
 .discover-card:hover .discover-uploaded-image {
     transform: scale(1.02);
 }
+/* FEATURED PHOTOGRAPHY */
 
+.feature-section {
+    margin: 30px 0;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e7e4e1;
+    border-radius: 15px;
+    overflow: auto;
+}
+
+.float-feature {
+    float: left;
+    width: 220px;
+    margin: 0 20px 12px 0;
+}
+
+.float-feature img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.clear-float {
+    clear: both;
+}
+
+@media (max-width: 600px) {
+    .float-feature {
+        float: none;
+        width: 100%;
+        margin: 0 0 15px;
+    }
+}
