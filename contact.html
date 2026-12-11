@@ -62,25 +62,45 @@
                 </div>
             </div>
 
-            <form id="contactForm" class="content-card contact-form">
+            <form id="contactForm"
+      class="content-card contact-form"
+      action="contact.php"
+      method="POST">
 
                 <label class="field-label" for="contactName">Your name</label>
-                <input class="text-field" id="contactName" required maxlength="70">
+                <input
+    class="text-field"
+    id="contactName"
+    name="name"
+    type="text"
+    required
+    maxlength="70">
 
                 <label class="field-label" for="contactEmail">Email address</label>
-                <input class="text-field" id="contactEmail" type="email" required>
+                <input
+    class="text-field"
+    id="contactEmail"
+    name="email"
+    type="email"
+    required>
 
                 <label class="field-label" for="contactSubject">Subject</label>
-                <input class="text-field" id="contactSubject" required maxlength="100">
+                <input
+    class="text-field"
+    id="contactSubject"
+    name="subject"
+    type="text"
+    required
+    maxlength="100">
 
                 <label class="field-label" for="contactMessage">Message</label>
-                <textarea
-                    class="text-field"
-                    id="contactMessage"
-                    rows="5"
-                    required
-                    maxlength="1000"
-                ></textarea>
+               <textarea
+    class="text-field"
+    id="contactMessage"
+    name="message"
+    rows="5"
+    required
+    maxlength="1000"></textarea>
 
                 <button class="primary-button full-button" type="submit">
                     Send message

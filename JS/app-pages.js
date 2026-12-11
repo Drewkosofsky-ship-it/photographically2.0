@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (page === 'profile') initProfile();
     if (page === 'bookings') initBookings();
     if (page === 'photographer') initPhotographer();
-    if (page === 'contact') initContact();
+   
 
 
     // MESSAGES
