@@ -910,3 +910,18 @@
         font-size: 18px;
     }
 }
+.session-link {
+    display: inline-block;
+    color: #2278c3;
+    text-decoration: none;
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+.session-link:hover {
+    text-decoration: underline;
+}
+
+html {
+    scroll-behavior: smooth;
+}
