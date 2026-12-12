@@ -315,7 +315,8 @@ async function initMessages() {
             ...defaults,
             name: data.display_name || defaults.name,
             location: data.location || '',
-            bio: data.bio || ''
+            bio: data.bio || '',
+avatar_path: data.avatar_path || ''
         };
 
         const dialog = document.getElementById('profileDialog');
@@ -334,8 +335,27 @@ async function initMessages() {
             document.getElementById('aboutDetails').textContent =
                 `${profile.name}. ${profile.bio}`;
 
-            document.getElementById('profileInitials').textContent =
-                initials(profile.name);
+           const avatar = document.getElementById('profileInitials');
+
+avatar.textContent = initials(profile.name);
+
+if (profile.avatar_path) {
+    const { data: avatarData } = supabaseClient
+        .storage
+        .from('photos')
+        .getPublicUrl(profile.avatar_path);
+
+    const image = document.createElement('img');
+
+    image.src = avatarData.publicUrl;
+    image.alt = 'Profile photo';
+
+    image.addEventListener('load', () => {
+        avatar.replaceChildren(image);
+    });
+}
+
+document.getElementById('editAvatar').value = '';
 
             document.getElementById('editName').value =
                 profile.name;
@@ -380,6 +400,47 @@ async function initMessages() {
                     return;
                 }
 
+                const avatarFile =
+    document.getElementById('editAvatar').files[0];
+
+if (avatarFile) {
+
+    const extensions = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp'
+    };
+
+    if (!extensions[avatarFile.type]) {
+        alert('Please select a JPG, PNG or WebP image.');
+        return;
+    }
+
+    if (avatarFile.size > 5 * 1024 * 1024) {
+        alert('Your profile photo must be under 5 MB.');
+        return;
+    }
+
+    const extension = extensions[avatarFile.type];
+
+    const avatarPath =
+        `${user.id}/avatar-${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from('photos')
+        .upload(avatarPath, avatarFile, {
+            contentType: avatarFile.type,
+            upsert: false
+        });
+
+    if (uploadError) {
+        alert('Photo upload failed: ' + uploadError.message);
+        return;
+    }
+
+    updatedProfile.avatar_path = avatarPath;
+}
                 console.log('Attempting to save:', updatedProfile);
                 console.log('Logged-in user ID:', user.id);
 
@@ -401,6 +462,7 @@ async function initMessages() {
                 profile.name = data.display_name;
                 profile.location = data.location || '';
                 profile.bio = data.bio || '';
+profile.avatar_path = data.avatar_path || '';
 
                 show();
                 close();
