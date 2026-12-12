@@ -255,3 +255,21 @@
         margin: 0 0 15px;
     }
 }
+/* DISCOVER FOOTER */
+
+.discover-footer {
+    padding: 25px;
+    text-align: center;
+    border-top: 1px solid #e7e4e1;
+    background-color: #ffffff;
+}
+
+.discover-footer a {
+    color: #2278c3;
+    font-size: 14px;
+    text-decoration: underline;
+}
+
+.discover-footer a:hover {
+    color: #0f1645;
+}
