@@ -836,3 +836,77 @@
 .profile-post-card p {
     overflow-wrap: anywhere;
 }
+/* PHOTOGRAPHY SESSION GUIDE */
+
+.session-guide {
+    margin: 25px 0;
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #e7e4e1;
+    border-radius: 12px;
+}
+
+.session-guide h2 {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.session-guide p {
+    font-size: 14px;
+    color: #666666;
+}
+
+/* SESSION TABLE */
+
+.session-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+    margin-top: 20px;
+}
+
+.session-table th,
+.session-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e7e4e1;
+    overflow-wrap: break-word;
+}
+
+.session-table th {
+    background-color: #222222;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.session-table tbody tr:nth-child(even) {
+    background-color: #f7f7f7;
+}
+
+.session-table tbody tr:hover {
+    background-color: #e8f3eb;
+}
+
+.session-note {
+    margin-top: 15px;
+    font-style: italic;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media screen and (max-width: 600px) {
+    .session-guide {
+        padding: 15px;
+    }
+
+    .session-table th,
+    .session-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .session-guide h2 {
+        font-size: 18px;
+    }
+}
