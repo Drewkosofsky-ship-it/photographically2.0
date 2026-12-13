@@ -21,6 +21,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     let selectedImage = null;
     let previewURL = null;
 
+    const { data: authData } = await supabaseClient.auth.getUser();
+    const currentUser = authData?.user || null;
+
 
     // Creates a post card for the photography feed.
     function createPostElement(post) {
@@ -38,7 +41,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <p class="post-location"></p>
             </div>
 
-            <span class="post-category"></span>
+           <span class="post-category"></span>
+
+<div class="post-options" hidden>
+    <button
+        class="post-more-button"
+        type="button"
+        aria-label="Post options"
+        aria-expanded="false">
+        ⋯
+    </button>
+
+    <div class="post-dropdown" hidden>
+        <button class="delete-post-button" type="button">
+            Delete post
+        </button>
+    </div>
+</div>
         </div>
 
         <div class="post-image">
@@ -85,7 +104,56 @@ if (post.avatarUrl) {
 
     article.querySelector('.post-text').textContent =
         post.caption || '';
+// Only show post options to the owner.
+if (currentUser && currentUser.id === post.userId) {
 
+    const options = article.querySelector('.post-options');
+    const moreButton = article.querySelector('.post-more-button');
+    const dropdown = article.querySelector('.post-dropdown');
+    const deleteButton = article.querySelector('.delete-post-button');
+
+    options.hidden = false;
+
+    moreButton.addEventListener('click', () => {
+        dropdown.hidden = !dropdown.hidden;
+
+        moreButton.setAttribute(
+            'aria-expanded',
+            String(!dropdown.hidden)
+        );
+    });
+
+    deleteButton.addEventListener('click', async () => {
+
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this post? This cannot be undone.'
+        );
+
+        if (!confirmed) return;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = 'Deleting...';
+
+        try {
+
+            await PhotoStore.remove(post.id);
+
+            article.remove();
+
+        } catch (error) {
+
+            console.error('Could not delete post:', error);
+
+            alert(error.message || 'Unable to delete post.');
+
+            deleteButton.disabled = false;
+            deleteButton.textContent = 'Delete post';
+
+        }
+
+    });
+
+}
     return article;
 }
 

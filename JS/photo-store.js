@@ -152,14 +152,18 @@ window.PhotoStore = (() => {
             throw new Error('You can only delete your own photographs.');
         }
 
-        const { error: deleteError } = await supabaseClient
-            .from('posts')
-            .delete()
-            .eq('id', id);
+        const { data: deletedPost, error: deleteError } =
+    await supabaseClient
+        .from('posts')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .select('id')
+        .single();
 
-        if (deleteError) {
-            throw deleteError;
-        }
+if (deleteError || !deletedPost) {
+    throw deleteError || new Error('Post could not be deleted.');
+}
 
         const { error: storageError } = await supabaseClient
             .storage
