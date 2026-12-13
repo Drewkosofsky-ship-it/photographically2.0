@@ -59,7 +59,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     article.querySelector('.post-category').textContent =
         post.category || 'Photography';
+const avatar = article.querySelector('.avatar');
 
+if (post.avatarUrl) {
+    const avatarImage = document.createElement('img');
+
+    avatarImage.alt = '';
+
+    avatarImage.addEventListener('load', () => {
+        avatar.replaceChildren(avatarImage);
+        avatar.classList.add('has-photo');
+    }, { once: true });
+
+    avatarImage.addEventListener('error', () => {
+        avatarImage.remove();
+        avatar.classList.remove('has-photo');
+    }, { once: true });
+
+    avatarImage.src = post.avatarUrl;
+}
     const image = article.querySelector('.feed-photo');
 
     image.src = post.imageUrl;

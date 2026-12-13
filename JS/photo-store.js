@@ -96,7 +96,7 @@ window.PhotoStore = (() => {
 
         const { data: profiles, error: profileError } = await supabaseClient
             .from('profiles')
-            .select('id, display_name, location')
+            .select('id, display_name, location, avatar_path')
             .in('id', userIds);
 
         if (profileError) {
@@ -118,9 +118,13 @@ window.PhotoStore = (() => {
 
             return {
                 id: post.id,
-                author: profile?.display_name || 'Photographer',
-                location: profile?.location || '',
-                caption: post.caption,
+            author: profile?.display_name || 'Photographer',
+           location: profile?.location || '',
+            avatarUrl: profile?.avatar_path
+             ? supabaseClient.storage.from(BUCKET_NAME)
+              .getPublicUrl(profile.avatar_path).data.publicUrl
+              : '',
+               cption: post.caption,
                 category: post.category,
                 imageUrl: imageData.publicUrl,
                 createdAt: new Date(post.created_at).getTime(),
