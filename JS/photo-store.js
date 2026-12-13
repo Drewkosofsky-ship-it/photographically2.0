@@ -124,7 +124,7 @@ window.PhotoStore = (() => {
              ? supabaseClient.storage.from(BUCKET_NAME)
               .getPublicUrl(profile.avatar_path).data.publicUrl
               : '',
-               cption: post.caption,
+               caption: post.caption,
                 category: post.category,
                 imageUrl: imageData.publicUrl,
                 createdAt: new Date(post.created_at).getTime(),
